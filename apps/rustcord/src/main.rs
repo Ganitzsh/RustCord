@@ -6,6 +6,8 @@ mod cache;
 mod clipboard;
 mod quest_video;
 mod registry;
+#[cfg(windows)]
+mod side_buttons;
 mod rpc;
 mod tray;
 mod voice_call;

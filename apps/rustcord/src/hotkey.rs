@@ -17,6 +17,9 @@ const RELEASE_MS: u64 = 20;
 #[cfg(windows)]
 pub fn pressed(vk: u32) -> bool {
     use windows_sys::Win32::UI::Input::KeyboardAndMouse::GetAsyncKeyState;
+    if matches!(vk, 5 | 6) && crate::side_buttons::held(vk) {
+        return true;
+    }
     vk != 0 && unsafe { GetAsyncKeyState(vk as i32) } as u16 & 0x8000 != 0
 }
 
