@@ -606,6 +606,9 @@ pub fn mp4_frames_ctl(
     let e = |e: windows::core::Error| e.message().to_string();
     unsafe {
         let _ = CoInitializeEx(None, COINIT_MULTITHREADED);
+        if !voice::media_foundation_available() {
+            return Err("Media Foundation isn't installed (Windows N)".into());
+        }
         MFStartup(MF_VERSION, MFSTARTUP_NOSOCKET).map_err(e)?;
         let result = (|| -> Result<(), String> {
             let mut attrs: Option<IMFAttributes> = None;
@@ -748,6 +751,9 @@ pub fn mp4_audio_stream(
     let e = |e: windows::core::Error| e.message().to_string();
     unsafe {
         let _ = CoInitializeEx(None, COINIT_MULTITHREADED);
+        if !voice::media_foundation_available() {
+            return Err("Media Foundation isn't installed (Windows N)".into());
+        }
         MFStartup(MF_VERSION, MFSTARTUP_NOSOCKET).map_err(e)?;
         let result = (|| -> Result<bool, String> {
             let reader = open_reader(src, None)?;

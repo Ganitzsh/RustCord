@@ -24,6 +24,12 @@ fn main() {
     // loader reads this flag from the .exe).
     if std::env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("windows") && std::env::var("CARGO_CFG_TARGET_ENV").as_deref() == Ok("msvc") {
         println!("cargo:rustc-link-arg-bins=/DEPENDENTLOADFLAG:0x800");
+        // Windows N editions have no Media Foundation: load it on first use, so
+        // RustCord still starts (voice::media_foundation_available guards it).
+        for dll in ["mf.dll", "mfplat.dll", "mfreadwrite.dll"] {
+            println!("cargo:rustc-link-arg-bins=/DELAYLOAD:{dll}");
+        }
+        println!("cargo:rustc-link-arg-bins=delayimp.lib");
     }
 
     // rrsans (gg sans, Discord's font) is compiled into the exe from fonts/rrsans.

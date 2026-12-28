@@ -35,6 +35,9 @@ pub(crate) struct Device {
 struct Runtime;
 impl Runtime {
     fn open() -> Result<Self, &'static str> {
+        if !crate::media_foundation_available() {
+            return Err(UNAVAILABLE);
+        }
         // SAFETY: Balanced in Drop on the same thread; every caller is a thread of our own.
         unsafe {
             CoInitializeEx(None, COINIT_MULTITHREADED)

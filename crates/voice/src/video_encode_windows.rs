@@ -35,6 +35,9 @@ struct Runtime(PhantomData<Rc<()>>);
 
 impl Runtime {
     fn open() -> Result<Self, &'static str> {
+        if !crate::media_foundation_available() {
+            return Err(UNAVAILABLE);
+        }
         // SAFETY: The screen encoder owns this worker thread and balances both calls in Drop.
         unsafe {
             CoInitializeEx(None, COINIT_MULTITHREADED)

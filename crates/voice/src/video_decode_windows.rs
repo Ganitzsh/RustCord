@@ -54,6 +54,9 @@ const MAX_OUTPUTS_PER_INPUT: usize = 8;
 struct Runtime(PhantomData<Rc<()>>);
 impl Runtime {
     fn open() -> Result<Self, &'static str> {
+        if !crate::media_foundation_available() {
+            return Err(UNAVAILABLE);
+        }
         // SAFETY: Called on the decoder's own thread; Drop balances both calls there.
         unsafe {
             CoInitializeEx(None, COINIT_MULTITHREADED)

@@ -35,6 +35,23 @@
 //! # }
 //! ```
 mod activity;
+
+/// Whether Media Foundation is installed (Windows N editions leave it out).
+/// Its DLLs are delay-loaded, so this must be true before calling into it.
+/// Loading them here, from System32 only, is also what the later calls bind to.
+#[cfg(target_os = "windows")]
+#[allow(unsafe_code)]
+pub fn media_foundation_available() -> bool {
+    use windows::core::w;
+    use windows::Win32::System::LibraryLoader::{LoadLibraryExW, LOAD_LIBRARY_SEARCH_SYSTEM32};
+    static AVAILABLE: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+    *AVAILABLE.get_or_init(|| {
+        [w!("mfplat.dll"), w!("mf.dll"), w!("mfreadwrite.dll")]
+            .into_iter()
+            // SAFETY: Constant system DLL names, searched in System32 only.
+            .all(|dll| unsafe { LoadLibraryExW(dll, None, LOAD_LIBRARY_SEARCH_SYSTEM32) }.is_ok())
+    })
+}
 mod agc;
 mod audio;
 mod ogg_opus;
